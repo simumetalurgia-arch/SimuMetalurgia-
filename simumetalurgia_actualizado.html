@@ -1,0 +1,1811 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SimuMetalurgia - Plataforma de Simulación</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Animaciones suaves */
+        .tab-content {
+            animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        .desplegable-docs, .sugerencia-item {
+            animation: fadeIn 0.25s ease-out;
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Micro-animación sutil de incandescencia para el logo del crisol */
+        @keyframes moltenPulse {
+            0%, 100% { opacity: 0.75; }
+            50% { opacity: 1; }
+        }
+        @keyframes sparkTwinkle {
+            0%, 100% { opacity: 0.35; transform: scale(0.85); }
+            50% { opacity: 1; transform: scale(1.15); }
+        }
+        .molten-glow {
+            animation: moltenPulse 2.8s ease-in-out infinite;
+        }
+        .spark-a {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: sparkTwinkle 2.2s ease-in-out infinite;
+        }
+        .spark-b {
+            transform-origin: center;
+            transform-box: fill-box;
+            animation: sparkTwinkle 2.7s ease-in-out 0.8s infinite;
+        }
+
+        /* Fondo de cuadrícula técnica clara para el Hero */
+        .bg-grid-metal {
+            background-size: 36px 36px;
+            background-image: 
+                linear-gradient(to right, rgba(217, 119, 6, 0.08) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(217, 119, 6, 0.08) 1px, transparent 1px);
+        }
+
+        /* Scrollbar personalizado sutil */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+
+        /* Botonera superior ampliada, de dimensiones bloqueadas e inamovibles */
+        .nav-tab-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            height: 40px;
+            padding: 0 10px;
+            white-space: nowrap;
+            overflow: hidden;
+            box-sizing: border-box;
+        }
+        .nav-btn-label {
+            display: inline-block;
+            flex: 0 0 auto;
+            white-space: nowrap;
+            line-height: 1.15;
+            font-size: 13.5px;
+        }
+        .nav-btn-label font {
+            font-size: inherit !important;
+            line-height: inherit !important;
+        }
+        @media (min-width: 768px) {
+            #nav-buttons-group {
+                display: grid;
+                grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.35fr) minmax(0, 2.65fr) minmax(0, 2.05fr);
+                gap: 4px;
+                width: 100%;
+                max-width: 760px;
+                min-width: 0;
+            }
+            .nav-tab-btn {
+                width: 100%;
+                min-width: 0;
+                padding: 0 8px;
+            }
+        }
+
+        /* Ocultar barra superior y tooltips nativos de Google Translate */
+        .goog-te-banner-frame.skiptranslate,
+        iframe.goog-te-banner-frame,
+        iframe.skiptranslate,
+        .goog-te-gadget-icon,
+        #goog-gt-tt,
+        .goog-te-balloon-frame,
+        .goog-tooltip,
+        .goog-tooltip:hover,
+        .VIpgJd-ZVi9od-ORHb-OEVmcd,
+        .VIpgJd-ZVi9od-aZ2wEe-wOHMyf {
+            display: none !important;
+            visibility: hidden !important;
+            height: 0 !important;
+        }
+        html, body {
+            top: 0px !important;
+            margin-top: 0px !important;
+        }
+        .goog-text-highlight {
+            background-color: transparent !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans flex flex-col min-h-screen overflow-x-hidden selection:bg-amber-500/20 selection:text-amber-900">
+
+    <!-- Contenedor invisible para el motor de traducción -->
+    <div id="google_translate_element" class="fixed w-0 h-0 overflow-hidden opacity-0 pointer-events-none -z-10" aria-hidden="true"></div>
+
+    <!-- BARRA DE NAVEGACIÓN (CLARA CON EMBLEMA PREMIUM DE CRISOL + ESCUDOS UIS) -->
+    <nav class="bg-white/95 backdrop-blur-xl text-slate-900 sticky top-0 z-50 border-b border-slate-200/90 shadow-sm">
+        <div class="max-w-[1400px] mx-auto px-4 lg:px-6 flex flex-col xl:flex-row justify-between items-center py-3 xl:min-h-[86px] gap-3 xl:gap-5">
+            
+            <!-- Bloque Izquierdo: Logo Premium Crisol + Nombre + Escudos Institucionales -->
+            <div class="flex flex-wrap items-center justify-center gap-3.5 sm:gap-5 shrink-0">
+                
+                <!-- Marca SimuMetalurgia -->
+                <button onclick="cambiarSeccion('inicio')" class="flex items-center space-x-3.5 group focus:outline-none">
+                    <!-- Emblema SVG Premium: Crisol industrial vertiendo acero/metal fundido -->
+                    <div class="relative w-14 h-14 rounded-2xl p-[1.5px] bg-gradient-to-br from-amber-300 via-orange-500 to-amber-700 shadow-lg shadow-amber-600/25 group-hover:shadow-amber-500/40 group-hover:scale-105 transition-all duration-300 flex-shrink-0">
+                        <div class="w-full h-full rounded-[14.5px] bg-gradient-to-br from-slate-900 via-slate-950 to-black overflow-hidden relative flex items-center justify-center">
+                            <svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg" aria-label="Emblema SimuMetalurgia Crisol">
+                                <defs>
+                                    <!-- Resplandor de horno / colada -->
+                                    <radialGradient id="furnaceAura" cx="64%" cy="68%" r="48%">
+                                        <stop offset="0%" stop-color="#fb923c" stop-opacity="0.55"/>
+                                        <stop offset="45%" stop-color="#ea580c" stop-opacity="0.22"/>
+                                        <stop offset="100%" stop-color="#020617" stop-opacity="0"/>
+                                    </radialGradient>
+
+                                    <!-- Gradiente del metal fundido (borde rojo-naranja a núcleo dorado) -->
+                                    <linearGradient id="moltenOuter" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#fef08a"/>
+                                        <stop offset="35%" stop-color="#f59e0b"/>
+                                        <stop offset="75%" stop-color="#ea580c"/>
+                                        <stop offset="100%" stop-color="#dc2626"/>
+                                    </linearGradient>
+
+                                    <!-- Núcleo blanco-incandescente -->
+                                    <linearGradient id="moltenCore" x1="0%" y1="0%" x2="0%" y2="100%">
+                                        <stop offset="0%" stop-color="#ffffff"/>
+                                        <stop offset="50%" stop-color="#fef9c3"/>
+                                        <stop offset="100%" stop-color="#fde047"/>
+                                    </linearGradient>
+
+                                    <!-- Acero cepillado para el cuerpo cilíndrico del crisol -->
+                                    <linearGradient id="steelBarrel" x1="0%" y1="0%" x2="100%" y2="15%">
+                                        <stop offset="0%" stop-color="#cbd5e1"/>
+                                        <stop offset="22%" stop-color="#94a3b8"/>
+                                        <stop offset="52%" stop-color="#475569"/>
+                                        <stop offset="82%" stop-color="#1e293b"/>
+                                        <stop offset="100%" stop-color="#0f172a"/>
+                                    </linearGradient>
+
+                                    <!-- Acero brillante para anillos de refuerzo y borde -->
+                                    <linearGradient id="steelBand" x1="0%" y1="0%" x2="100%" y2="0%">
+                                        <stop offset="0%" stop-color="#f1f5f9"/>
+                                        <stop offset="35%" stop-color="#94a3b8"/>
+                                        <stop offset="75%" stop-color="#334155"/>
+                                        <stop offset="100%" stop-color="#64748b"/>
+                                    </linearGradient>
+
+                                    <!-- Gradiente metálico del yugo/asa superior -->
+                                    <linearGradient id="yokeMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                                        <stop offset="0%" stop-color="#e2e8f0"/>
+                                        <stop offset="50%" stop-color="#64748b"/>
+                                        <stop offset="100%" stop-color="#334155"/>
+                                    </linearGradient>
+
+                                    <!-- Filtro de brillo realista para el metal fundido -->
+                                    <filter id="moltenGlowFilter" x="-40%" y="-40%" width="180%" height="180%">
+                                        <feGaussianBlur stdDeviation="2.4" result="blur"/>
+                                        <feMerge>
+                                            <feMergeNode in="blur"/>
+                                            <feMergeNode in="SourceGraphic"/>
+                                        </feMerge>
+                                    </filter>
+                                </defs>
+
+                                <!-- Sutil marco hexagonal interior técnico -->
+                                <polygon points="40,4 72,22 72,58 40,76 8,58 8,22" fill="none" stroke="#f59e0b" stroke-opacity="0.16" stroke-width="1"/>
+
+                                <!-- Aura térmica incandescente -->
+                                <rect width="80" height="80" fill="url(#furnaceAura)" class="molten-glow"/>
+
+                                <!-- Base / Crisol receptor o baño de colada -->
+                                <g filter="url(#moltenGlowFilter)">
+                                    <!-- Halo del charco incandescente -->
+                                    <ellipse cx="52" cy="65.5" rx="18" ry="5.5" fill="url(#moltenOuter)" opacity="0.95"/>
+                                    <!-- Onda luminosa de impacto -->
+                                    <ellipse cx="52" cy="65" rx="11.5" ry="2.8" fill="url(#moltenCore)" opacity="0.92"/>
+                                    <ellipse cx="52" cy="64.8" rx="5.5" ry="1.3" fill="#ffffff"/>
+                                </g>
+
+                                <!-- Chorro fluido de metal fundido -->
+                                <g filter="url(#moltenGlowFilter)">
+                                    <!-- Cuerpo del chorro -->
+                                    <path d="M43.5 34.5 C50.5 37.5, 54.5 46, 54.8 63.5 C54.8 65.5, 49.5 65.5, 49.5 63.5 C49.2 48.5, 46.8 41.5, 40.5 38.2 Z" fill="url(#moltenOuter)"/>
+                                    <!-- Filamento blanco incandescente central -->
+                                    <path d="M43.2 35.8 C48.8 39, 51.8 46.8, 52.1 63.5" stroke="url(#moltenCore)" stroke-width="2.1" stroke-linecap="round" fill="none"/>
+                                </g>
+
+                                <!-- Chispas de fundición dinámicas -->
+                                <g filter="url(#moltenGlowFilter)">
+                                    <circle cx="62" cy="54" r="1.7" fill="#fef08a" class="spark-a"/>
+                                    <circle cx="42" cy="57" r="1.4" fill="#fb923c" class="spark-b"/>
+                                    <circle cx="66" cy="60" r="1.2" fill="#f59e0b" class="spark-b"/>
+                                    <circle cx="59" cy="45" r="1.1" fill="#ffffff" class="spark-a"/>
+                                    <path d="M60 58 L64 55" stroke="#fde047" stroke-width="1" stroke-linecap="round" class="spark-a"/>
+                                    <path d="M44 61 L40 59" stroke="#fb923c" stroke-width="1" stroke-linecap="round" class="spark-b"/>
+                                </g>
+
+                                <!-- BARRIL DE CRISOL / CUCHARA DE COLADA INCLINADA -->
+                                <g transform="rotate(36 31 32)">
+                                    <!-- Yugo / Asa de grúa industrial trasera -->
+                                    <path d="M14 28 L14 15 C14 9, 48 9, 48 15 L48 28" fill="none" stroke="url(#yokeMetal)" stroke-width="3" stroke-linecap="round"/>
+                                    <!-- Gancho superior del yugo -->
+                                    <path d="M31 10 L31 6" stroke="#cbd5e1" stroke-width="2.5" stroke-linecap="round"/>
+
+                                    <!-- Cuerpo principal del barril de crisol -->
+                                    <path d="M16.5 21 L45.5 21 L42.5 46 C42 49.5, 37.5 52, 31 52 C24.5 52, 20 49.5, 19.5 46 Z" fill="url(#steelBarrel)" stroke="#94a3b8" stroke-width="0.9"/>
+
+                                    <!-- Reflejo especular vertical en el metal del barril -->
+                                    <path d="M21 23 L23 48" stroke="#f8fafc" stroke-width="1.8" stroke-linecap="round" opacity="0.28"/>
+
+                                    <!-- Anillos / Bandas metálicas de refuerzo con relieve -->
+                                    <path d="M17.3 29.5 Q31 32.5 44.7 29.5" fill="none" stroke="url(#steelBand)" stroke-width="2.8" stroke-linecap="round"/>
+                                    <path d="M18.3 39 Q31 42 43.7 39" fill="none" stroke="url(#steelBand)" stroke-width="2.6" stroke-linecap="round"/>
+
+                                    <!-- Pico vertedor metálico lateral derecho -->
+                                    <path d="M43 19.5 L50.5 21.8 L44.5 24.5 Z" fill="url(#steelBand)" stroke="#cbd5e1" stroke-width="0.6"/>
+
+                                    <!-- Borde superior del crisol (revestimiento refractario) -->
+                                    <ellipse cx="31" cy="21" rx="14.8" ry="4.6" fill="#0f172a" stroke="url(#steelBand)" stroke-width="1.8"/>
+
+                                    <!-- Baño de metal fundido brillante al interior del crisol -->
+                                    <ellipse cx="32.5" cy="21.3" rx="11.5" ry="3" fill="url(#moltenOuter)"/>
+                                    <ellipse cx="35" cy="21.4" rx="7" ry="1.6" fill="url(#moltenCore)" opacity="0.95"/>
+
+                                    <!-- Eje de pivote lateral (Trunnion) con detalle de perno -->
+                                    <circle cx="31" cy="34.5" r="4.2" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.4"/>
+                                    <circle cx="31" cy="34.5" r="1.8" fill="#f59e0b"/>
+                                </g>
+                            </svg>
+                        </div>
+                    </div>
+
+                    <!-- Nombre de marca -->
+                    <div class="text-left">
+                        <span class="font-extrabold text-xl sm:text-2xl tracking-tight text-slate-900 block leading-none">
+                            Simu<span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 to-orange-600">Metalurgia</span>
+                        </span>
+                        <span class="text-[10px] font-mono font-semibold text-slate-500 tracking-[0.18em] uppercase mt-1 block">
+                            Ingeniería &amp; Materiales
+                        </span>
+                    </div>
+                </button>
+
+                <!-- Separador elegante -->
+                <div class="hidden sm:block h-10 w-px bg-gradient-to-b from-transparent via-slate-300 to-transparent"></div>
+
+                <!-- Cápsula Institucional: Escudos UIS y Escuela de Ingeniería Metalúrgica (colores y transparencia originales) -->
+                <div class="flex items-center gap-3.5 bg-white px-4 py-2 rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md hover:border-amber-300/70 transition-all duration-300">
+                    <!-- Escudo UIS -->
+                    <div class="flex items-center justify-center group/uis">
+                        <img src="https://lh3.googleusercontent.com/d/10xCBvaQKtMTKXByLjR1DfaQWsIo53RCp"
+                             onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=10xCBvaQKtMTKXByLjR1DfaQWsIo53RCp&sz=w600';"
+                             alt="Escudo Universidad Industrial de Santander (UIS)"
+                             title="Universidad Industrial de Santander (UIS)"
+                             class="h-11 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover/uis:scale-105">
+                    </div>
+                    
+                    <div class="h-8 w-px bg-slate-200/90"></div>
+
+                    <!-- Escudo Escuela de Ingeniería Metalúrgica UIS -->
+                    <div class="flex items-center justify-center group/escuela">
+                        <img src="https://lh3.googleusercontent.com/d/1MSbCeknyLUngdpq747VKmGVv1MkiaeOP"
+                             onerror="this.onerror=null; this.src='https://drive.google.com/thumbnail?id=1MSbCeknyLUngdpq747VKmGVv1MkiaeOP&sz=w600';"
+                             alt="Escudo Escuela de Ingeniería Metalúrgica UIS"
+                             title="Escuela de Ingeniería Metalúrgica y Ciencia de Materiales - UIS"
+                             class="h-11 sm:h-12 w-auto object-contain transition-transform duration-300 group-hover/escuela:scale-105">
+                    </div>
+                </div>
+
+            </div>
+            
+            <!-- Bloque Derecho: Botonera ampliada cerca a los escudos + Selector de Idioma siempre al lado -->
+            <div class="w-full xl:flex-1 xl:min-w-0 flex flex-wrap md:flex-nowrap items-center justify-center xl:justify-end gap-2.5">
+                <!-- Botones de Navegación (ancho y alto bloqueados; solo se ajusta el tamaño de la letra internamente) -->
+                <div id="nav-buttons-group" class="flex flex-wrap justify-center items-center gap-1 bg-slate-100/90 p-1 rounded-xl border border-slate-200/80 box-border md:flex-1">
+                    <button id="btn-inicio" data-active="1" onclick="cambiarSeccion('inicio')" class="nav-tab-btn rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-bold transition-colors shadow-sm shadow-amber-500/20">
+                        <i class="fa-solid fa-house text-xs shrink-0"></i><span class="nav-btn-label">Inicio</span>
+                    </button>
+                    <button id="btn-simuladores" data-active="0" onclick="cambiarSeccion('simuladores')" class="nav-tab-btn rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white font-medium transition-colors">
+                        <i class="fa-solid fa-flask text-xs shrink-0"></i><span class="nav-btn-label">Simuladores</span>
+                    </button>
+                    <button id="btn-congresos" data-active="0" onclick="cambiarSeccion('congresos')" class="nav-tab-btn rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white font-medium transition-colors">
+                        <i class="fa-solid fa-award text-xs shrink-0"></i><span class="nav-btn-label">Congresos, Certificados y Publicaciones</span>
+                    </button>
+                    <button id="btn-colaboradores" data-active="0" onclick="cambiarSeccion('colaboradores')" class="nav-tab-btn rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white font-medium transition-colors">
+                        <i class="fa-solid fa-users text-xs shrink-0"></i><span class="nav-btn-label">Creadores y Colaboradores</span>
+                    </button>
+                </div>
+
+                <!-- Selector de Idioma -->
+                <div id="lang-selector-wrapper" class="relative notranslate shrink-0">
+                    <button id="lang-toggle-btn" type="button" onclick="toggleMenuIdiomas()"
+                        title="Cambiar idioma de la plataforma"
+                        aria-haspopup="true" aria-expanded="false"
+                        class="w-[78px] h-[50px] flex items-center justify-center gap-1.5 bg-slate-100/90 hover:bg-white text-slate-700 hover:text-slate-900 px-2.5 rounded-xl border border-slate-200/80 hover:border-amber-400/80 text-xs font-bold transition-all shadow-sm whitespace-nowrap">
+                        <span id="current-lang-flag" class="text-base leading-none">🇨🇴</span>
+                        <span id="current-lang-code" class="font-mono text-xs uppercase tracking-wide">ES</span>
+                        <i id="lang-chevron" class="fa-solid fa-chevron-down text-[9px] text-slate-400 transition-transform duration-200"></i>
+                    </button>
+
+                    <!-- Menú Desplegable de Idiomas -->
+                    <div id="lang-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-900/15 z-50 overflow-hidden">
+                        <div class="px-3.5 py-2.5 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                            <span class="text-[10px] font-mono font-bold uppercase tracking-wider text-slate-500">
+                                <i class="fa-solid fa-globe text-amber-500 mr-1"></i>Idioma / Language
+                            </span>
+                            <button type="button" onclick="restablecerIdiomaAutomatico()" class="text-[10px] font-semibold text-amber-600 hover:text-amber-700 underline">
+                                Auto
+                            </button>
+                        </div>
+                        <div id="lang-options-list" class="max-h-72 overflow-y-auto py-1.5"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow flex flex-col">
+
+        <!-- ==========================================
+             SECCIÓN 1: INICIO (DISEÑO HORIZONTAL SIN SCROLL)
+        =========================================== -->
+        <div id="seccion-inicio" class="tab-content flex-grow bg-gradient-to-br from-slate-50 via-white to-amber-50/70 text-slate-900 flex items-center px-4 sm:px-6 lg:px-8 py-8 md:py-10 relative overflow-hidden">
+            
+            <!-- Capas decorativas de fondo -->
+            <div class="absolute inset-0 bg-grid-metal pointer-events-none"></div>
+            <div class="absolute -top-24 left-1/4 w-[600px] h-[360px] bg-amber-300/20 rounded-full blur-[110px] pointer-events-none"></div>
+            <div class="absolute bottom-0 right-0 w-[380px] h-[380px] bg-orange-300/15 rounded-full blur-[100px] pointer-events-none"></div>
+
+            <div class="max-w-7xl mx-auto w-full relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+                
+                <!-- COLUMNA IZQUIERDA: Bienvenida, descripción y botones -->
+                <div class="lg:col-span-7 text-center lg:text-left">
+                    <!-- Etiqueta superior -->
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-amber-300/70 text-amber-700 text-[11px] font-semibold tracking-widest uppercase mb-5 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                        Portal Oficial • Universidad Industrial de Santander
+                    </div>
+
+                    <!-- Título Principal -->
+                    <h1 class="text-4xl sm:text-5xl xl:text-6xl font-extrabold tracking-tight mb-4 leading-[1.1] text-slate-900">
+                        Bienvenidos a <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600">SimuMetalurgia</span>
+                    </h1>
+
+                    <!-- Descripción -->
+                    <p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto lg:mx-0 leading-relaxed font-normal">
+                        Una plataforma interactiva dedicada al modelado, análisis y simulación didáctica de procesos metalúrgicos y propiedades de los materiales. Diseñada para potenciar el aprendizaje y la investigación en la ingeniería.
+                    </p>
+
+                    <!-- Botones de Acción -->
+                    <div class="mt-7 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3.5">
+                        <button onclick="cambiarSeccion('simuladores')" class="w-full sm:w-auto bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-bold px-7 py-3.5 rounded-xl shadow-lg shadow-amber-500/25 transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-sm sm:text-base">
+                            <span>Explorar Simuladores</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </button>
+                        <button onclick="cambiarSeccion('congresos')" class="w-full sm:w-auto bg-white hover:bg-slate-50 text-slate-700 border border-slate-300/90 font-semibold px-7 py-3.5 rounded-xl shadow-sm transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2.5 text-sm sm:text-base">
+                            <i class="fa-solid fa-award text-amber-600"></i>
+                            <span>Validación Académica</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- COLUMNA DERECHA: Tarjetas de Métricas / Pilares en formato compacto -->
+                <div class="lg:col-span-5 flex flex-col gap-4">
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300/80 transition-all rounded-2xl p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200/80 flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                            <i class="fa-solid fa-cubes"></i>
+                        </div>
+                        <div>
+                            <div class="flex items-baseline gap-2">
+                                <span id="hero-sim-count" class="text-2xl font-extrabold text-slate-900 font-mono">17</span>
+                                <span class="text-sm font-bold text-slate-800">Módulos Activos</span>
+                            </div>
+                            <p class="text-xs text-slate-500 mt-0.5">Herramientas interactivas de ciencia de materiales y metalurgia.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300/80 transition-all rounded-2xl p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200/80 flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                            <i class="fa-solid fa-microscope"></i>
+                        </div>
+                        <div>
+                            <div class="text-base font-bold text-slate-900 leading-tight">Rigor Técnico y Científico</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Modelado fenomenológico fundamentado en normas ASTM y literatura.</p>
+                        </div>
+                    </div>
+
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300/80 transition-all rounded-2xl p-5 flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl bg-amber-100 border border-amber-200/80 flex items-center justify-center text-amber-600 text-xl flex-shrink-0">
+                            <i class="fa-solid fa-graduation-cap"></i>
+                        </div>
+                        <div>
+                            <div class="text-base font-bold text-slate-900 leading-tight">Acceso Abierto</div>
+                            <p class="text-xs text-slate-500 mt-0.5">Diseñada para docencia, prácticas de laboratorio e investigación.</p>
+                        </div>
+                    </div>
+
+                    <!-- Redes Sociales y Contacto de la Escuela -->
+                    <div class="bg-white/90 backdrop-blur-md border border-slate-200/80 shadow-sm hover:shadow-md hover:border-amber-300/80 transition-all rounded-2xl px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <div class="text-xs font-bold text-slate-900 uppercase tracking-wider">Redes de la Escuela</div>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Escuela de Ingeniería Metalúrgica UIS</p>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <a href="https://www.instagram.com/imetalu?lqvp=MW9qaWxmcmJoeTA2ZQ==" target="_blank" rel="noopener noreferrer"
+                               title="Instagram Escuela de Ingeniería Metalúrgica UIS"
+                               aria-label="Instagram"
+                               class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-gradient-to-tr hover:from-amber-500 hover:via-pink-500 hover:to-purple-600 text-slate-700 hover:text-white border border-slate-200/80 hover:border-transparent flex items-center justify-center text-lg transition-all duration-200 transform hover:-translate-y-0.5 shadow-sm">
+                                <i class="fa-brands fa-instagram"></i>
+                            </a>
+                            <a href="https://www.tiktok.com/@ingenieriametalurgicauis?_r=1&amp;_t=ZS-9BjSvBlzt1J" target="_blank" rel="noopener noreferrer"
+                               title="TikTok Escuela de Ingeniería Metalúrgica UIS"
+                               aria-label="TikTok"
+                               class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white border border-slate-200/80 hover:border-transparent flex items-center justify-center text-lg transition-all duration-200 transform hover:-translate-y-0.5 shadow-sm">
+                                <i class="fa-brands fa-tiktok"></i>
+                            </a>
+                            <a href="https://www.facebook.com/share/g/1CTfu8i56Y/" target="_blank" rel="noopener noreferrer"
+                               title="Facebook Escuela de Ingeniería Metalúrgica UIS"
+                               aria-label="Facebook"
+                               class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-[#1877F2] text-slate-700 hover:text-white border border-slate-200/80 hover:border-transparent flex items-center justify-center text-lg transition-all duration-200 transform hover:-translate-y-0.5 shadow-sm">
+                                <i class="fa-brands fa-facebook-f"></i>
+                            </a>
+                            <a href="https://wa.me/573146620327" target="_blank" rel="noopener noreferrer"
+                               title="WhatsApp: +57 314 6620327"
+                               aria-label="WhatsApp"
+                               class="w-10 h-10 rounded-xl bg-slate-100 hover:bg-[#25D366] text-slate-700 hover:text-white border border-slate-200/80 hover:border-transparent flex items-center justify-center text-lg transition-all duration-200 transform hover:-translate-y-0.5 shadow-sm">
+                                <i class="fa-brands fa-whatsapp"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             SECCIÓN 2: SIMULADORES
+        =========================================== -->
+        <div id="seccion-simuladores" class="tab-content hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14">
+            <!-- Encabezado -->
+            <div class="text-center max-w-3xl mx-auto mb-10">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold tracking-widest uppercase mb-3">
+                    Software e Innovación
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Catálogo de <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">Simuladores</span>
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Filtra las herramientas disponibles por nombre, ecuaciones, normas o palabras clave de ingeniería.
+                </p>
+                <p class="text-slate-500 mt-3 text-xs italic leading-relaxed max-w-2xl mx-auto">
+                    La mayoría de nuestros softwares no cuentan con traducción automática integrada; si deseas visualizarlos en tu idioma, puedes hacerlo mediante el traductor de Google ubicado en los tres puntos de la pestaña de navegación. Asimismo, si tienes simuladores de ingeniería metalúrgica, de interés metalúrgico o de ciencia de los materiales y quieres ser parte de SimuMetalurgia, escribe al correo <a href="mailto:simumetalurgia@gmail.com" class="text-amber-600 hover:text-amber-700 underline font-semibold">simumetalurgia@gmail.com</a> para integrarte a esta plataforma.
+                </p>
+            </div>
+
+            <!-- Buscador Avanzado -->
+            <div class="max-w-2xl mx-auto mb-10">
+                <div class="relative group">
+                    <div class="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400 group-focus-within:text-amber-500 transition-colors"></i>
+                    </div>
+                    <input type="text" id="search-bar" autocomplete="off" placeholder="Buscar por palabra clave (ej. Fick, Tracción, ASTM, Polímeros, Miller...)" 
+                        class="w-full pl-11 pr-11 py-4 border border-slate-200 rounded-2xl bg-white shadow-sm hover:shadow-md focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-500 transition-all text-sm text-slate-800 placeholder:text-slate-400">
+                    
+                    <!-- Botón para limpiar búsqueda -->
+                    <button id="clear-search" onclick="limpiarBusqueda()" class="hidden absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-700 transition-colors" title="Limpiar búsqueda">
+                        <i class="fa-solid fa-circle-xmark text-base"></i>
+                    </button>
+
+                    <!-- Caja de Sugerencias -->
+                    <div id="suggestions-box" class="hidden absolute left-0 right-0 mt-2 bg-white border border-slate-200 rounded-2xl shadow-xl shadow-slate-900/10 z-40 max-h-56 overflow-y-auto py-1.5">
+                    </div>
+                </div>
+
+                <!-- Contador de resultados -->
+                <div class="flex items-center justify-between mt-3 px-2 text-xs text-slate-500">
+                    <span id="results-counter" class="font-medium">Mostrando todas las herramientas</span>
+                    <span class="font-mono text-[11px] text-slate-400 hidden sm:inline">Usa ↑ ↓ y Enter para navegar</span>
+                </div>
+            </div>
+
+            <!-- Grid de Tarjetas -->
+            <div id="simulators-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            </div>
+            
+            <!-- Estado Sin Resultados -->
+            <div id="no-results" class="hidden text-center bg-white border border-dashed border-slate-300 rounded-2xl py-16 px-6 max-w-lg mx-auto mt-4">
+                <div class="w-16 h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-box-open"></i>
+                </div>
+                <h3 class="text-base font-bold text-slate-800">Sin coincidencias</h3>
+                <p class="text-slate-500 text-sm mt-1">No se encontraron herramientas con ese criterio de búsqueda.</p>
+                <button onclick="limpiarBusqueda()" class="mt-5 px-4 py-2 rounded-lg bg-slate-900 hover:bg-amber-500 hover:text-slate-950 text-white text-xs font-semibold transition-colors">
+                    Mostrar todos los simuladores
+                </button>
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             SECCIÓN 3: CONGRESOS, CERTIFICADOS Y PUBLICACIONES
+        =========================================== -->
+        <div id="seccion-congresos" class="tab-content hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold tracking-widest uppercase mb-3">
+                    Validación y Producción Académica
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Congresos, Certificados y <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">Publicaciones</span>
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Explora nuestra participación en congresos, encuentros científicos y publicaciones en revistas de educación en ingeniería junto con sus documentos oficiales.
+                </p>
+            </div>
+
+            <!-- Grid Dinámico de Congresos, Certificados y Publicaciones -->
+            <div id="publications-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto">
+            </div>
+        </div>
+
+
+        <!-- ==========================================
+             SECCIÓN 4: CREADORES Y COLABORADORES
+        =========================================== -->
+        <div id="seccion-colaboradores" class="tab-content hidden max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-14">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <span class="inline-block px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold tracking-widest uppercase mb-3">
+                    Talento Humano
+                </span>
+                <h2 class="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
+                    Creadores y <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-600 to-orange-600">Colaboradores</span>
+                </h2>
+                <p class="text-slate-600 mt-3 text-sm sm:text-base">
+                    Conoce al equipo creador de SimuMetalurgia y a los colaboradores que aportan software, soporte en los módulos y producción de artículos científicos.
+                </p>
+            </div>
+
+            <!-- BLOQUE 1: LOS 4 CREADORES DE SIMUMETALURGIA -->
+            <div class="mb-16">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 mb-8 border-b border-slate-200">
+                    <div>
+                        <span class="text-[11px] font-mono font-bold text-amber-600 uppercase tracking-wider block">
+                            Equipo Fundador
+                        </span>
+                        <h3 class="text-2xl font-extrabold text-slate-900 mt-0.5 flex items-center gap-2.5">
+                            <i class="fa-solid fa-star text-amber-500 text-lg"></i>
+                            <span>Creadores de SimuMetalurgia</span>
+                        </h3>
+                    </div>
+                    <p class="text-xs text-slate-500">
+                        Autores principales a cargo de la creación y dirección de la plataforma.
+                    </p>
+                </div>
+
+                <!-- Grid de 4 Recuadros para los Creadores -->
+                <div id="creators-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                </div>
+            </div>
+
+            <!-- BLOQUE 2: COLABORADORES -->
+            <div>
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-4 mb-8 border-b border-slate-200">
+                    <div>
+                        <span class="text-[11px] font-mono font-bold text-slate-500 uppercase tracking-wider block">
+                            Red de Apoyo Académico y Científico
+                        </span>
+                        <h3 class="text-2xl font-extrabold text-slate-900 mt-0.5 flex items-center gap-2.5">
+                            <i class="fa-solid fa-handshake-angle text-amber-600 text-lg"></i>
+                            <span>Colaboradores</span>
+                        </h3>
+                    </div>
+                    <p class="text-xs text-slate-500 max-w-md sm:text-right">
+                        Personas que comparten software, apoyan el desarrollo de herramientas o participan en la redacción de papers.
+                    </p>
+                </div>
+
+                <!-- Grid Dinámico de Colaboradores -->
+                <div id="collaborators-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA (CLARO Y COMPACTO) -->
+    <footer class="bg-white text-slate-500 py-5 border-t border-slate-200/90 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs">
+            <div class="flex items-center space-x-2.5">
+                <span class="w-6 h-6 rounded-lg bg-gradient-to-br from-slate-900 to-black border border-amber-500/40 flex items-center justify-center p-0.5 shadow-sm">
+                    <svg viewBox="0 0 80 80" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <linearGradient id="footMolten" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#fef08a"/>
+                                <stop offset="50%" stop-color="#f59e0b"/>
+                                <stop offset="100%" stop-color="#ea580c"/>
+                            </linearGradient>
+                        </defs>
+                        <ellipse cx="52" cy="65.5" rx="16" ry="5" fill="url(#footMolten)"/>
+                        <path d="M43.5 34.5 C50.5 37.5, 54.5 46, 54.8 63.5 C54.8 65.5, 49.5 65.5, 49.5 63.5 C49.2 48.5, 46.8 41.5, 40.5 38.2 Z" fill="url(#footMolten)"/>
+                        <g transform="rotate(36 31 32)">
+                            <path d="M16.5 21 L45.5 21 L42.5 46 C42 49.5, 37.5 52, 31 52 C24.5 52, 20 49.5, 19.5 46 Z" fill="#94a3b8"/>
+                            <ellipse cx="32.5" cy="21.3" rx="11.5" ry="3" fill="#fef08a"/>
+                        </g>
+                    </svg>
+                </span>
+                <span class="font-bold text-slate-800 tracking-wide">SimuMetalurgia</span>
+                <span class="text-slate-300">|</span>
+                <span>Plataforma de Simulación Didáctica</span>
+            </div>
+            <p class="text-slate-500">
+                &copy; 2026 SimuMetalurgia. Universidad Industrial de Santander.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        /**
+         * 1. MANEJO DE VISTAS PARALELAS (SPA)
+         */
+        function cambiarSeccion(seccionId) {
+            const secciones = ['inicio', 'simuladores', 'congresos', 'colaboradores'];
+            secciones.forEach(id => {
+                const elementoSeccion = document.getElementById(`seccion-${id}`);
+                const elementoBoton = document.getElementById(`btn-${id}`);
+                
+                if (id === seccionId) {
+                    elementoSeccion.classList.remove('hidden');
+                    elementoBoton.dataset.active = '1';
+                    elementoBoton.className = "nav-tab-btn rounded-lg bg-gradient-to-r from-amber-400 to-amber-500 text-slate-950 font-bold transition-colors shadow-sm shadow-amber-500/20";
+                } else {
+                    elementoSeccion.classList.add('hidden');
+                    elementoBoton.dataset.active = '0';
+                    elementoBoton.className = "nav-tab-btn rounded-lg text-slate-600 hover:text-slate-900 hover:bg-white font-medium transition-colors";
+                }
+            });
+            ajustarLetrasBotonera();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        /**
+         * 1B. AJUSTE ESTABLE SOLO DE LA LETRA DENTRO DE CADA BOTÓN BLOQUEADO
+         * Nunca altera el tamaño de los recuadros ni de la botonera; solo reduce la letra
+         * cuando el texto traducido supera el ancho interno disponible del botón.
+         */
+        const ultimoEstadoBoton = {};
+
+        function ajustarLetrasBotonera(forzar = false) {
+            const botonesGrupo = document.getElementById('nav-buttons-group');
+            if (!botonesGrupo) return;
+
+            const botones = botonesGrupo.querySelectorAll('.nav-tab-btn');
+            const usaGridFijo = window.innerWidth >= 768;
+
+            botones.forEach(btn => {
+                const label = btn.querySelector('.nav-btn-label');
+                const icono = btn.querySelector('i');
+                if (!label) return;
+
+                if (!usaGridFijo) {
+                    label.style.fontSize = '13px';
+                    delete ultimoEstadoBoton[btn.id];
+                    return;
+                }
+
+                const anchoBoton = btn.clientWidth;
+                if (anchoBoton <= 0) return;
+
+                const textoActual = label.textContent.trim();
+                const esActivo = btn.dataset.active || '0';
+                const clave = `${textoActual}|${esActivo}|${Math.round(anchoBoton)}`;
+
+                if (!forzar && ultimoEstadoBoton[btn.id] === clave) {
+                    return;
+                }
+                ultimoEstadoBoton[btn.id] = clave;
+
+                const anchoIcono = icono ? icono.getBoundingClientRect().width : 12;
+                // 16px padding horizontal (8+8) + 6px gap + 4px margen de seguridad
+                const anchoDisponible = Math.max(24, anchoBoton - anchoIcono - 26);
+
+                const tamanoBase = 13.5;
+                label.style.fontSize = tamanoBase + 'px';
+
+                const anchoTextoBase = Math.max(label.getBoundingClientRect().width, label.scrollWidth);
+                if (anchoTextoBase <= anchoDisponible) {
+                    return;
+                }
+
+                let tamano = Math.floor((tamanoBase * (anchoDisponible / anchoTextoBase)) * 4) / 4;
+                tamano = Math.max(8, Math.min(tamanoBase, tamano));
+                label.style.fontSize = tamano + 'px';
+
+                let pasos = 0;
+                while (Math.max(label.getBoundingClientRect().width, label.scrollWidth) > anchoDisponible && tamano > 7.5 && pasos < 12) {
+                    tamano = Math.round((tamano - 0.25) * 100) / 100;
+                    label.style.fontSize = tamano + 'px';
+                    pasos++;
+                }
+            });
+        }
+
+        /**
+         * 2. REGISTRO DE CONGRESOS, CERTIFICADOS Y PUBLICACIONES
+         * Para agregar un nuevo congreso, encuentro, paper o publicación en revista,
+         * copia la plantilla comentada al final y llena los campos.
+         * Si dejas algún link vacío (""), ese botón no aparecerá en la tarjeta.
+         */
+        const publicacionesAcademicas = [
+            {
+                id: 1,
+                tipo: "Congreso Internacional",
+                titulo: "Congreso Internacional ACOFI",
+                descripcion: "Artículos de investigación procesados bajo el sistema eXpress y pósters validados por comités técnicos de ingeniería.",
+                linkPaper: "https://doi.org/10.26507/paper.5729",
+                linkPoster: "https://drive.google.com/file/d/1Z26TtvbwREgDYxRsG4L0hXP_pg-mrfZD/view?usp=sharing",
+                linkCertificado: "https://drive.google.com/file/d/1guC2I9l02YHVx1NAeI8deJlYk2q8LZ27/view?usp=sharing"
+            },
+            {
+                id: 2,
+                tipo: "Encuentro de Semilleros • 2026",
+                titulo: "Congreso Departamental RedCOLSI 2026",
+                descripcion: "El Encuentro Departamental de Semilleros de Investigación es el espacio más importante creado por la RedCOLSI en el que confluyen los estudiantes para exponer avances.",
+                linkPaper: "",
+                linkPoster: "https://drive.google.com/file/d/1QSZH8WZvDe-dI4UAz-JZpom6jUhwzc0k/view?usp=sharing",
+                linkCertificado: "https://drive.google.com/file/d/1zulUnUTcB_BtSlxGtWzo4fehWeUSnq0T/view?usp=sharing"
+            }
+
+            /* PLANTILLA PARA AGREGAR NUEVOS CONGRESOS, ENCUENTROS O PAPERS:
+            ,
+            {
+                id: 3,
+                tipo: "Paper / Revista de Educación en Ingeniería", // Ej: "Congreso", "Encuentro", "Paper • 2026", etc.
+                titulo: "Título del congreso, encuentro o artículo científico",
+                descripcion: "Breve descripción de la publicación, evento o contribución académica.",
+                linkPaper: "",       // Link al artículo/paper (si no tiene, déjalo vacío "")
+                linkPoster: "",      // Link al póster científico (si no tiene, déjalo vacío "")
+                linkCertificado: ""  // Link al certificado oficial (si no tiene, déjalo vacío "")
+            }
+            */
+        ];
+
+        /**
+         * Selecciona un ícono apropiado según el tipo de publicación/evento
+         */
+        function obtenerIconoPublicacion(tipo = "") {
+            const t = tipo.toLowerCase();
+            if (t.includes('paper') || t.includes('artículo') || t.includes('articulo') || t.includes('revista') || t.includes('publicaci')) {
+                return 'fa-solid fa-book-open';
+            }
+            if (t.includes('encuentro') || t.includes('semillero') || t.includes('simposio') || t.includes('ponencia')) {
+                return 'fa-solid fa-chalkboard-user';
+            }
+            return 'fa-solid fa-award';
+        }
+
+        /**
+         * Renderiza dinámicamente las tarjetas de Congresos, Certificados y Publicaciones
+         */
+        function mostrarPublicaciones() {
+            const contenedor = document.getElementById('publications-grid');
+            if (!contenedor) return;
+
+            const listaValida = publicacionesAcademicas.filter(item => item.titulo && item.titulo.trim() !== "");
+            contenedor.innerHTML = "";
+
+            listaValida.forEach(item => {
+                const icono = obtenerIconoPublicacion(item.tipo);
+                const tipoEtiqueta = (item.tipo && item.tipo.trim() !== "") ? item.tipo.trim() : "Validación Académica";
+
+                const tienePaper = item.linkPaper && item.linkPaper.trim() !== "";
+                const tienePoster = item.linkPoster && item.linkPoster.trim() !== "";
+                const tieneCertificado = item.linkCertificado && item.linkCertificado.trim() !== "";
+
+                let botonesHtml = "";
+
+                if (tienePaper) {
+                    botonesHtml += `
+                        <a href="${item.linkPaper.trim()}" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 min-w-[130px] text-center bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-bold py-2.5 px-3.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-file-lines text-sm"></i>
+                            <span>Ver Paper</span>
+                        </a>
+                    `;
+                }
+
+                if (tieneCertificado) {
+                    botonesHtml += `
+                        <a href="${item.linkCertificado.trim()}" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 min-w-[130px] text-center bg-slate-900 hover:bg-amber-500 text-white hover:text-slate-950 font-semibold py-2.5 px-3.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-file-pdf text-sm text-rose-400"></i>
+                            <span>Ver Certificado</span>
+                        </a>
+                    `;
+                }
+
+                if (tienePoster) {
+                    botonesHtml += `
+                        <a href="${item.linkPoster.trim()}" target="_blank" rel="noopener noreferrer"
+                           class="flex-1 min-w-[130px] text-center bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-2.5 px-3.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2 border border-slate-200">
+                            <i class="fa-solid fa-image text-sm text-sky-600"></i>
+                            <span>Ver Póster</span>
+                        </a>
+                    `;
+                }
+
+                if (!botonesHtml) {
+                    botonesHtml = `
+                        <span class="text-xs italic text-slate-400">Documentos disponibles próximamente</span>
+                    `;
+                }
+
+                const tarjetaHtml = `
+                    <article class="group bg-white p-7 rounded-2xl shadow-sm hover:shadow-xl hover:shadow-slate-900/5 border border-slate-200/90 hover:border-amber-400/80 transition-all duration-300 relative overflow-hidden flex flex-col justify-between">
+                        <div class="absolute top-0 left-0 w-1.5 h-full bg-gradient-to-b from-amber-400 to-orange-500"></div>
+
+                        <div class="flex items-start space-x-4 pl-2">
+                            <div class="w-12 h-12 rounded-xl bg-amber-50 border border-amber-200/70 text-amber-600 flex items-center justify-center flex-shrink-0 group-hover:bg-amber-500 group-hover:text-slate-950 transition-colors">
+                                <i class="${icono} text-xl"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <span class="text-[11px] font-mono font-bold text-amber-600 uppercase tracking-wider block">
+                                    ${tipoEtiqueta}
+                                </span>
+                                <h3 class="text-lg font-extrabold text-slate-900 mt-0.5 leading-snug">
+                                    ${item.titulo}
+                                </h3>
+                                <p class="text-slate-600 mt-2 text-sm leading-relaxed">
+                                    ${item.descripcion}
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="mt-6 pt-5 pl-2 border-t border-slate-100 flex flex-wrap gap-2.5">
+                            ${botonesHtml}
+                        </div>
+                    </article>
+                `;
+
+                contenedor.innerHTML += tarjetaHtml;
+            });
+        }
+
+        /**
+         * 2B. REGISTRO DE CREADORES (4 ESPACIOS) Y COLABORADORES
+         * En el campo "foto" puedes pegar directamente el link de compartir de Google Drive
+         * (recuerda que el archivo en Drive debe estar como "Cualquier persona con el enlace").
+         * Si dejas "foto" vacío (""), se mostrará un ícono de perfil elegante por defecto.
+         */
+        const creadoresPlataforma = [
+            {
+                nombre: "Andrés Felipe Caro Miranda",
+                titulo: "Ingeniero Metalúrgico",
+                universidad: "Universidad Industrial de Santander",
+                foto: "https://drive.google.com/file/d/16H50t8kMmQUtcfyEEfnBFXsfkEijMEGN/view?usp=sharing", // Pega aquí el link de Google Drive de la foto
+                correo: "caromirandaandresfelipe@gmail.com"
+            },
+            {
+                nombre: "Indira Rodriguez Velásquez",
+                titulo: "Ingeniera Metalúrgica",
+                universidad: "Universidad Industrial de Santander",
+                foto: "https://drive.google.com/file/d/1V_OiKqK2pH4ZQO4iIyzGT8Ra8obipnn9/view?usp=sharing", // Pega aquí el link de Google Drive de la foto
+                correo: "indirodrivel2004@gmail.com"
+            },
+            {
+                nombre: "Ana Emilse Coy Echeverría",
+                titulo: "PhD | Materiales Metálicos, Metalográfia, Ciencia de Materiales, Corrosión",
+                universidad: "Universidad Industrial de Santander",
+                foto: "https://drive.google.com/file/d/19Hq6WswrC939I6cbsVIbdrLYFvYOJiW_/view?usp=sharing", // Pega aquí el link de Google Drive de la foto
+                correo: "anaecoy@gmail.com"
+            },
+            {
+                nombre: "Carlos Andrés Galán Pinilla",
+                titulo: "PhD | Ensayos No Destructivos END, Ciencia de Materiales, Corrosión, Tratamientos Térmicos",
+                universidad: "Universidad Industrial de Santander",
+                foto: "https://drive.google.com/file/d/1F9cWgUOUVLt54nqYweO2OXToykzjTItu/view?usp=sharing", // Pega aquí el link de Google Drive de la foto
+                correo: "cgalanpi@uis.edu.co"
+            }
+        ];
+
+        const colaboradoresPlataforma = [
+            {
+                nombre: "Nombre del Colaborador 1",
+                titulo: "Ingeniero / Doctor",
+                universidad: "Universidad Industrial de Santander",
+                foto: "", // Pega aquí el link de Google Drive de la foto
+                correo: "colaborador1@correo.com"
+            },
+            {
+                nombre: "Nombre del Colaborador 2",
+                titulo: "Ingeniero / Doctor",
+                universidad: "Universidad Industrial de Santander",
+                foto: "", // Pega aquí el link de Google Drive de la foto
+                correo: "colaborador2@correo.com"
+            },
+            {
+                nombre: "Nombre del Colaborador 3",
+                titulo: "Ingeniero / Doctor",
+                universidad: "Universidad Industrial de Santander",
+                foto: "", // Pega aquí el link de Google Drive de la foto
+                correo: "colaborador3@correo.com"
+            }
+
+            /* PLANTILLA PARA AGREGAR NUEVOS COLABORADORES:
+            ,
+            {
+                nombre: "Nombre completo",
+                titulo: "Doctor / Ingeniero / Magíster",
+                universidad: "Nombre de la Universidad",
+                foto: "", // Link de Google Drive de la foto
+                correo: "correo@institucion.edu.co"
+            }
+            */
+        ];
+
+        /**
+         * Convierte cualquier enlace de Google Drive en URL directa de imagen + respaldo
+         */
+        function obtenerUrlsFoto(url) {
+            if (!url || url.trim() === "") return null;
+            const limpia = url.trim();
+
+            const matchDrive = limpia.match(/(?:\/d\/|[?&]id=|googleusercontent\.com\/d\/)([a-zA-Z0-9_-]{20,})/);
+            if (matchDrive && matchDrive[1]) {
+                const fileId = matchDrive[1];
+                return {
+                    principal: `https://lh3.googleusercontent.com/d/${fileId}`,
+                    respaldo: `https://drive.google.com/thumbnail?id=${fileId}&sz=w600`
+                };
+            }
+
+            return {
+                principal: limpia,
+                respaldo: ""
+            };
+        }
+
+        /**
+         * Maneja el respaldo automático de imágenes de Drive o muestra el ícono si falla
+         */
+        function manejarErrorFoto(imgEl, respaldoUrl) {
+            if (respaldoUrl && imgEl.dataset.fallbackTried !== '1') {
+                imgEl.dataset.fallbackTried = '1';
+                imgEl.src = respaldoUrl;
+            } else {
+                imgEl.classList.add('hidden');
+                const iconoRespaldo = imgEl.nextElementSibling;
+                if (iconoRespaldo) iconoRespaldo.classList.remove('hidden');
+            }
+        }
+
+        /**
+         * Construye la tarjeta visual de un Creador o un Colaborador
+         */
+        function crearTarjetaPersona(persona, esCreador = false) {
+            const urls = obtenerUrlsFoto(persona.foto);
+            const nombreSeguro = (persona.nombre || "").trim();
+            const tituloSeguro = (persona.titulo || "").trim();
+            const universidadSegura = (persona.universidad || "").trim();
+            const correoSeguro = (persona.correo || "").trim();
+
+            const bordeSuperior = esCreador
+                ? "h-1.5 w-full bg-gradient-to-r from-amber-400 via-orange-500 to-amber-500"
+                : "h-1 w-full bg-gradient-to-r from-slate-800 via-slate-600 to-slate-800 group-hover:from-amber-400 group-hover:via-orange-500 group-hover:to-amber-500 transition-all duration-300";
+
+            const anilloFoto = esCreador
+                ? "bg-gradient-to-br from-amber-400 to-orange-500 shadow-lg shadow-amber-500/20"
+                : "bg-gradient-to-br from-slate-300 to-slate-400 group-hover:from-amber-400 group-hover:to-orange-500 shadow-md shadow-slate-900/10 transition-all duration-300";
+
+            const fondoAvatar = esCreador
+                ? "bg-slate-950 text-amber-400"
+                : "bg-slate-100 text-slate-600";
+
+            const estiloTitulo = esCreador
+                ? "bg-amber-100 text-amber-900 border border-amber-200/70"
+                : "bg-slate-100 text-slate-700 border border-slate-200/80";
+
+            const avatarHtml = urls
+                ? `
+                    <img src="${urls.principal}"
+                         onerror="manejarErrorFoto(this, '${urls.respaldo}')"
+                         alt="Fotografía de ${nombreSeguro}"
+                         class="w-full h-full object-cover rounded-full">
+                    <div class="hidden w-full h-full rounded-full ${fondoAvatar} flex items-center justify-center text-3xl">
+                        <i class="fa-solid ${esCreador ? 'fa-user-gear' : 'fa-user-tie'}"></i>
+                    </div>
+                  `
+                : `
+                    <div class="w-full h-full rounded-full ${fondoAvatar} flex items-center justify-center text-3xl">
+                        <i class="fa-solid ${esCreador ? 'fa-user-gear' : 'fa-user-tie'}"></i>
+                    </div>
+                  `;
+
+            const bloqueCorreo = correoSeguro
+                ? `
+                    <a href="mailto:${correoSeguro}"
+                       title="Enviar correo a ${nombreSeguro}"
+                       class="w-full inline-flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-900 text-slate-700 hover:text-white text-xs font-semibold transition-all duration-200 border border-slate-200/80 hover:border-slate-900 break-all">
+                        <i class="fa-solid fa-envelope text-amber-600 group-hover:text-amber-400 shrink-0"></i>
+                        <span>${correoSeguro}</span>
+                    </a>
+                  `
+                : `
+                    <span class="text-xs italic text-slate-400">Sin correo registrado</span>
+                  `;
+
+            return `
+                <article class="group bg-white rounded-2xl shadow-sm hover:shadow-xl hover:shadow-slate-900/5 border border-slate-200/90 hover:border-amber-400/70 transition-all duration-300 overflow-hidden flex flex-col justify-between text-center transform hover:-translate-y-1">
+                    <div class="${bordeSuperior}"></div>
+
+                    <div class="p-6 flex-grow flex flex-col items-center">
+                        <!-- Fotografía -->
+                        <div class="w-24 h-24 rounded-full p-[3px] ${anilloFoto} mb-4 flex-shrink-0">
+                            <div class="w-full h-full rounded-full overflow-hidden bg-white">
+                                ${avatarHtml}
+                            </div>
+                        </div>
+
+                        <!-- Nombre -->
+                        <h4 class="font-extrabold text-slate-900 text-base sm:text-lg leading-snug">
+                            ${nombreSeguro}
+                        </h4>
+
+                        <!-- Título académico -->
+                        ${tituloSeguro ? `
+                            <span class="inline-block text-[11px] font-bold ${estiloTitulo} px-3 py-1 rounded-full uppercase tracking-wider mt-2.5">
+                                ${tituloSeguro}
+                            </span>
+                        ` : ''}
+
+                        <!-- Universidad -->
+                        ${universidadSegura ? `
+                            <div class="mt-4 pt-3.5 border-t border-slate-100 w-full flex items-center justify-center gap-2 text-xs text-slate-600 leading-relaxed">
+                                <i class="fa-solid fa-building-columns text-amber-600 shrink-0"></i>
+                                <span>${universidadSegura}</span>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Correo de contacto -->
+                    <div class="px-5 py-4 bg-slate-50/80 border-t border-slate-100">
+                        ${bloqueCorreo}
+                    </div>
+                </article>
+            `;
+        }
+
+        /**
+         * Renderiza Creadores (4 recuadros) y Colaboradores (sección inferior)
+         */
+        function mostrarEquipo() {
+            const gridCreadores = document.getElementById('creators-grid');
+            const gridColaboradores = document.getElementById('collaborators-grid');
+
+            if (gridCreadores) {
+                const creadoresValidos = creadoresPlataforma.filter(p => p.nombre && p.nombre.trim() !== "");
+                gridCreadores.innerHTML = creadoresValidos.map(p => crearTarjetaPersona(p, true)).join('');
+            }
+
+            if (gridColaboradores) {
+                const colaboradoresValidos = colaboradoresPlataforma.filter(p => p.nombre && p.nombre.trim() !== "");
+                if (colaboradoresValidos.length === 0) {
+                    gridColaboradores.innerHTML = `
+                        <p class="col-span-full text-center text-sm text-slate-400 italic py-8">
+                            Próximamente se publicarán los perfiles de nuestros colaboradores.
+                        </p>
+                    `;
+                } else {
+                    gridColaboradores.innerHTML = colaboradoresValidos.map(p => crearTarjetaPersona(p, false)).join('');
+                }
+            }
+        }
+
+        /**
+         * 3. REGISTRO INTERNO DE SIMULADORES
+         * Para agregar un nuevo simulador, solo copia la plantilla comentada al final
+         * y rellena: id, nombre, descripcion, enlace y palabrasClave.
+         */
+        const simuladores = [
+	     {
+                id: 1,
+                nombre: "Glosario Simumetalurgia",
+                descripcion: "En este espacio podrás encontrar un diccionario robusto de la Ingeniería Metalúrgica y Ciencia de los Materiales",
+                enlace: "https://peaceful-malasada-068c3c.netlify.app/",
+                palabrasClave: "Propiedades Mecánicas, Ensayos, Ensayo de Tracción, Módulo de Young, Limite Élastico, Curva Esfuerzo-Deformación, Materiales Métalicos, Ciencia de Materiales, Deformación Plástica, Deformación Élastica, Resistencia de Materiales, Definiciones, Metalurgica, Ingeiería, Ciencia de Materiales"
+            },
+            {
+                id: 2,
+                nombre: "Software de Simulación y Aprendizaje |Ensayo de Tracción (ASTM).",
+                descripcion: "Plataforma de grado de ingeniería para el análisis fenomenológico de propiedades mecánicas, mecánica de fractura y caracterización de materiales metálicos industriales.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-SimuMetalurgia---Ensayo-de-traccion/",
+                palabrasClave: "Propiedades Mecánicas, Ensayos, Ensayo de Tracción, Módulo de Young, Limite Élastico, Curva Esfuerzo-Deformación, Materiales Métalicos, Ciencia de Materiales, Deformación Plástica, Deformación Élastica, Resistencia de Materiales"
+            },
+            {
+                id: 3,
+                nombre: "Software de Simulación y Aprendizaje |Planos y Direcciones Cristalográficas.",
+                descripcion: "Plataforma analítica avanzada de Ciencia de Materiales para el dominio tridimensional de trazado de vectores [uvw] y determinación de Índices de Miller (hkl).",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-SimuMetalurgia---Planos-y-Direcciones-Cristalograficas/",
+                palabrasClave: "Planos, Direcciones, Planos Cristalográficos, Direcciones Cristalográficas, índices de Miller, Celdas Unitarias, Simbología Cristalográfica, Ciencia de Materiales"
+            },
+            {
+                id: 4,
+                nombre: "Software de Simulación y Aprendizaje |Mecanismos de Endurecimiento.",
+                descripcion: "Plataforma de visualización bidimensional y tridimensional de 5 mecanismos de endurecimiento de materiales métalicos",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-SimuMetalurgia---Mecanismos-de-Endureciminetos/",
+                palabrasClave: "Endurecimiento, Dislocasiones, Envejecimiento, Dispersión, Tamaño de Grano, Solución Sólida, Deformación, Trabajo en Frío, Trabajo en Caliente, Ciencia de Materiales"
+            },
+            {
+                id: 5,
+                nombre: "Software de Simulación y Aprendizaje | Densidad Fisica",
+                descripcion: "La densidad es la huella dactilar física de cada metal. Comprender la relación entre la masa y el volumen es el primer paso para diseñar desde aleaciones aeroespaciales súper ligeras hasta blindajes de alta densidad.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Modulo-01/",
+                palabrasClave: "Densidad, Introducción a la Ingeniería Metalúrgica, Volumen, Masa, Metales"
+            },
+            {
+                id: 6,
+                nombre: "Software de Simulación y Aprendizaje | Fusión y Refractariedad",
+                descripcion: "El calor es la herramienta principal del ingeniero metalúrgico. En este laboratorio interactivo explorarás cómo la energía térmica excita los átomos hasta romper sus enlaces, transformando metales sólidos en fluidos y finalmente en vapor incandescente.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Modulo-02/",
+                palabrasClave: "Fusión, Puntos de Fusión, Metales, Introducción a la Ingeniería Metalúrgica, Fundición, Ebullición"
+            },
+            {
+                id: 7,
+                nombre: "Software de Simulación y Aprendizaje | Arquitectura de Cristales",
+                descripcion: "Un metal sólido es en realidad un inmenso universo ordenado. Explore cómo cada celda unitaria se multiplica para formar bloques industriales y descubra por qué la geometría a nivel de 0.00001% de volumen dicta la fuerza de un rascacielos.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Modulo-03/",
+                palabrasClave: "Cristalografía, Estructuras Cristalinas, Redes de Bravais, Defectos Cristalinos, Introducción a la Ingeniería Metalúrgica, Ciencia de Materiales, Factor de Empaquetamiento"
+            },
+            {
+                id: 8,
+                nombre: "Software de Simulación y Aprendizaje | Materiales Alotrópicos y Polimorfismo",
+                descripcion: "Un metal sólido es en realidad un inmenso universo ordenado. Explore cómo la temperatura redefine la arquitectura atómica de la materia y descubra cómo el reordenamiento cristalográfico dicta las propiedades mecánicas de las aleaciones modernas.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Modulo-04/",
+                palabrasClave: "Materiales Alotrópicos, Polimorfismo, REcristalización, Transformaciones Alotrópicas, Aleaciones Ferrosas, Aleaciones No Ferrosas, Introducción a la Ingeniería Metalúrgica, Ciencia de Materiales "
+            },
+            {
+                id: 9,
+                nombre: "Software de Simulación y Aprendizaje | Extrusión de Polímeros",
+                descripcion: "Analiza el comportamiento termomecánico de la extrusión mediante modelos cinemáticos 2D acoplados y representaciones volumétricas 3D con orificios geométricos reales.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Modulo-05/",
+                palabrasClave: "Polímeros, Extrusión de Polímeros, Materiales Termoplásticos, Materiales Termoestables, Materiales Élastomeros, Plásticos,Introducción a la Ingeniería Metalúrgica "
+            },
+            {
+                id: 10,
+                nombre: "Conertidor de Unidades",
+                descripcion: "Software de Aprendizaje para la conversiones de Unidades de Magnitudes Fisicas",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Aprendizaje-Modulo-06/",
+                palabrasClave: "Convertidor de Unidades, Sistema Internacional de Unidades"
+            },
+            {
+                id: 11,
+                nombre: "Software de Simulación y Aprendizaje | Ley de Arrhenius",
+                descripcion: "Módulo integral para el estudio de la dependencia térmica y la energía de activación en sistemas de ingeniería.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-SimuMetalurgia---Ley-de-Arrhenius/",
+                palabrasClave: "Ley de Arrhenius, Energía de Activación, Difusividad, Mecanismos de Difusión, Metalúrgia Fisica, Cinética Química"
+            },
+            {
+                id: 12,
+                nombre: "Software de Simulación y Aprendizaje | Difusión en Estado Sólido",
+                descripcion: "Modelamiento cinético de Fick y Arrhenius aplicado a la ingeniería metalúrgica y ciencia de materiales.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-de-Difusividad/",
+                palabrasClave: "Ley de Arrhenius, Energía de Activación, Difusividad, Mecanismos de Difusión, Metalúrgia Fisica, Ley de Fick"
+            },
+            {
+                id: 13,
+                nombre: "Software de Simulación y Aprendizaje | Primera Ley de Fick",
+                descripcion: "Aquí podrás simular procesos de transporte de masa en estado estacionario y comprender la física que rige el movimiento de los átomos en materiales industriales.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-de-la-Primera-ley-de-Fick/",
+                palabrasClave: "Ley de Arrhenius, Energía de Activación, Difusividad, Mecanismos de Difusión, Metalúrgia Fisica, Ley de Fick, Transporte de Masa, Estado Estacionario, Difusión Átomica, Primera Ley de Fick"
+            },
+            {
+                id: 14,
+                nombre: "Software de Simulación y Aprendizaje | Segunda Ley de Fick",
+                descripcion: "Plataforma interactiva integral para el cálculo, diseño y análisis de tratamientos termoquímicos y procesos de difusión en estado no estacionario.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-Interactiva-de-la-segunda-ley-de-Fick/",
+                palabrasClave: "Ley de Arrhenius, Energía de Activación, Difusividad, Mecanismos de Difusión, Metalúrgia Fisica, Ley de Fick, Transporte de Masa, Estado No Estacionario, Difusión Átomica, Segunda Ley de Fick"
+            },
+            {
+                id: 15,
+                nombre: "TEMPLABILIDAD Y SU APLICACIÓN EN LA SELECCIÓN Y TEMPLE DE ACEROS",
+                descripcion: "Implementación de un Software didáctico desarrollado en ambiente Python para la comprensión y aplicación de la templabilidad en la selección y temple de aceros <br><br> <span class='inline-block text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-md'>Colaboración | SimuMetalurgia-Templabilimeter</span>",
+                enlace: "https://sites.google.com/view/templabilimeter-uis/inicio?authuser=0",
+                palabrasClave: "Tratamientos Térmicos, Templabilidad, Aceros, Templabilimeter, Ensayo Jominny, Curva de la S, Profundidad de endurecimiento"
+            },
+            {
+                id: 16,
+                nombre: "Templabilimeter",
+                descripcion: "Este software ha sido diseñado como una herramienta educativa e interactiva para estimar la templabilidad de los aceros mediante el uso de la norma ASTM A255-20a. <br><br> <span class='inline-block text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-md'>Colaboración | SimuMetalurgia-Templabilimeter</span>",
+                enlace: "https://trabajodegrado-ai.github.io/Templabilimeter1.0/",
+                palabrasClave: "Templabilimeter,Tratamientos Térmicos, Templabilidad, Aceros, Ensayo Jominny, Curva de la S, Profundidad de endurecimiento, Diámetro ideal, ASTM A255-20a "
+            },
+            {
+                id: 17,
+                nombre: "Calculadora Ley de schimd",
+                descripcion: "La Ley de Schmid es fundamental para comprender la deformación plástica de los materiales cristalinos, especialmente los metales. Describe la relación entre el esfuerzo de corte aplicado (σ) y el esfuerzo cortante resuelto (τresuelto) necesario para iniciar el deslizamiento en un plano cristalográfico específico. <br><br> <span class='inline-block text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-md'>Colaboración | SimuMetalurgia-MetFisTIC</span>",
+                enlace: "https://metfistic2025.github.io/Calculadora_METfisTIC_de_la_Ley_de_Schmid/",
+                palabrasClave: "Calculadora Ley de Schmid,Ley de Schmid, Planos de Deslizamientos, MetFisTIC, Metalúrgia Fisica"
+            },
+            {
+                id: 18,
+                nombre: "Calculadora Ley de Taylor",
+                descripcion: "La Ley de Taylor, propuesta originalmente por G. I. Taylor en la década de 1930, es uno de los pilares de la mecánica de la plasticidad. Proporciona una relación cuantitativa fundamental entre el esfuerzo de fluencia de un material policristalino y la densidad de dislocaciones presentes en su microestructura. Esta ley modela cómo la resistencia a la deformación plástica se incrementa con la acumulación de defectos de línea.<br><br> <span class='inline-block text-[11px] font-semibold text-amber-700 bg-amber-50 border border-amber-200/80 px-2.5 py-0.5 rounded-md'>Colaboración | SimuMetalurgia-MetFisTIC</span>",
+                enlace: "https://metfistic2025.github.io/Calculadora_METfisTIC_del_Principio_de_Taylor/",
+                palabrasClave: "Calculadora Ley de Taylor, Ley de Taylor, Dislocasiones, Defectos Lineales, MetFisTIC, Metalúrgia Fisica"
+            },
+            {
+                id: 19,
+                nombre: "Software de Simulación y Aprendizaje | Módulo de Caracterización Avanzada de Fundiciones de Hierro Norma ASTM A247-24",
+                descripcion: "Módulo de Caracterización de Fundiciones de Hierro. Este software representa una solución integral de grado industrial diseñada para erradicar la subjetividad y el error humano en la inspección visual metalográfica. Basado estrictamente en los parámetros del estándar internacional ASTM A247-24, el simulador automatiza el reconocimiento de microestructuras mediante algoritmos de Visión Artificial (Connected Component Labeling).",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Modulo-de-Analisis-metalografico-ASTM-A247/",
+                palabrasClave: "Metalografía, Fundiones, Fundiciones de Hierro, Norma A247-24, Grafito, Nodularidad"
+            },
+	    {
+                id: 20,
+                nombre: "Software de Simulación y Aprendizaje | Módulo de Regla de la Palanca",
+                descripcion: "Este simulador interactivo está diseñado para facilitar el análisis de diagramas de fase binarios. Podrás cargar gráficos reales de la literatura, calibrar las escalas de temperatura y composición, y determinar instantáneamente las fracciones másicas y químicas de las fases conjugadas mediante la Regla de la Palanca, acompañado de su desglose termodinámico y matemático paso a paso.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulacion-y-Aprendizaje-Regla-de-la-palanca/",
+                palabrasClave: "Metalografía, Fundiones, Fundiciones de Hierro, Norma A247-24, Grafito, Nodularidad, Solidificación, Diagramas de fase"
+            },
+            {
+                id: 21,
+                nombre: "Software de Simulación y Aprendizaje | Módulo de Diseño de Mazarotas y Regla de Chvorinov",
+                descripcion: "Herramienta interactiva diseñada para calcular el tiempo total de solidificación de piezas coladas y dimensionar mazarotas cilíndricas y esféricas en 3D. Permite trabajar en Sistema Internacional (cm) y Americano (in), previniendo defectos por rechupe mediante la igualación térmica entre pieza y alimentador.",
+                enlace: "https://simumetalurgia-arch.github.io/Software-de-Simulaci-n-y-Aprendizaje-modulo-de-Dise-o-de-Mazarotas-y-Regla-de-Chvorinov/",
+                palabrasClave: "Metalografía, Fundiones, Fundiciones de Hierro, Norma A247-24, Grafito, Nodularidad, Solidificación, Diagramas de fase"
+            },
+
+            /* PLANTILLA PARA AGREGAR NUEVOS SIMULADORES:
+            ,
+            {
+                id: #,
+                nombre: "",
+                descripcion: "",
+                enlace: "",
+                palabrasClave: ""
+            }
+            */
+        ];
+
+        // Elementos de Interfaz de Búsqueda
+        const gridContenedor = document.getElementById('simulators-grid');
+        const barraBusqueda = document.getElementById('search-bar');
+        const cajaSugerencias = document.getElementById('suggestions-box');
+        const mensajeNoResultados = document.getElementById('no-results');
+        const botonLimpiar = document.getElementById('clear-search');
+        const contadorResultados = document.getElementById('results-counter');
+        const contadorHero = document.getElementById('hero-sim-count');
+
+        // Estado para navegación por teclado en sugerencias
+        let indiceSugerenciaActiva = -1;
+        let sugerenciasActuales = [];
+
+        // Total de simuladores válidos
+        const simuladoresValidos = simuladores.filter(sim => sim.nombre && sim.nombre.trim() !== "");
+
+        // Extraer lista única global de palabras clave para el autocompletado
+        const listaGlobalKeywords = [...new Set(
+            simuladoresValidos.flatMap(sim => sim.palabrasClave.split(',').map(kw => kw.trim().toLowerCase()))
+        )].filter(kw => kw !== "");
+
+        /**
+         * Helper visual: separa el prefijo "Software de Simulación y Aprendizaje |" si existe,
+         * para dar mejor jerarquía tipográfica sin alterar el objeto original.
+         */
+        function formatearTituloTarjeta(nombreCompleto) {
+            if (nombreCompleto.includes('|')) {
+                const partes = nombreCompleto.split('|');
+                return {
+                    subtitulo: partes[0].trim(),
+                    titulo: partes.slice(1).join('|').trim()
+                };
+            }
+            return {
+                subtitulo: "Herramienta de Ingeniería",
+                titulo: nombreCompleto.trim()
+            };
+        }
+
+        /**
+         * 4. RENDERIZAR LAS TARJETAS
+         */
+        function mostrarSimuladores(lista) {
+            gridContenedor.innerHTML = "";
+            const listaLimpia = lista.filter(sim => sim.nombre && sim.nombre.trim() !== "");
+
+            // Actualizar contador de resultados
+            if (listaLimpia.length === simuladoresValidos.length) {
+                contadorResultados.innerHTML = `Mostrando <strong class="text-slate-800">${listaLimpia.length}</strong> simuladores disponibles`;
+            } else {
+                contadorResultados.innerHTML = `Mostrando <strong class="text-amber-600">${listaLimpia.length}</strong> de ${simuladoresValidos.length} simuladores`;
+            }
+
+            if (listaLimpia.length === 0) {
+                mensajeNoResultados.classList.remove('hidden');
+                return;
+            }
+            mensajeNoResultados.classList.add('hidden');
+
+            listaLimpia.forEach(sim => {
+                const { subtitulo, titulo } = formatearTituloTarjeta(sim.nombre);
+                const numeroModulo = String(sim.id).padStart(2, '0');
+
+                const tarjetaHtml = `
+                    <article class="group bg-white rounded-2xl shadow-sm hover:shadow-xl hover:shadow-slate-900/10 transition-all duration-300 border border-slate-200/90 hover:border-amber-400/80 overflow-hidden flex flex-col justify-between transform hover:-translate-y-1">
+                        <!-- Barra superior de acento -->
+                        <div class="h-1 w-full bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 group-hover:from-amber-400 group-hover:via-orange-500 group-hover:to-amber-500 transition-all duration-300"></div>
+                        
+                        <div class="p-6 flex-grow flex flex-col">
+                            <!-- Cabecera de tarjeta -->
+                            <div class="flex items-start justify-between gap-3 mb-4">
+                                <div class="w-10 h-10 rounded-xl bg-slate-950 text-amber-400 flex items-center justify-center flex-shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                                    <i class="fa-solid fa-laptop-code text-sm"></i>
+                                </div>
+                                <span class="font-mono text-[11px] font-bold text-slate-400 bg-slate-100 px-2.5 py-1 rounded-lg border border-slate-200/70">
+                                    MOD-${numeroModulo}
+                                </span>
+                            </div>
+
+                            <!-- Títulos -->
+                            <span class="text-[11px] font-semibold text-amber-600 uppercase tracking-wider mb-1">
+                                ${subtitulo}
+                            </span>
+                            <h3 class="text-base font-extrabold text-slate-900 leading-snug group-hover:text-slate-950 mb-3">
+                                ${titulo}
+                            </h3>
+
+                            <!-- Descripción -->
+                            <p class="text-slate-600 text-xs leading-relaxed flex-grow">
+                                ${sim.descripcion}
+                            </p>
+                        </div>
+
+                        <!-- Pie de tarjeta con CTA -->
+                        <div class="px-6 py-4 bg-slate-50/80 border-t border-slate-100">
+                            <a href="${sim.enlace}" target="_blank" rel="noopener noreferrer"
+                               class="w-full text-center bg-slate-900 hover:bg-gradient-to-r hover:from-amber-400 hover:to-amber-500 text-white hover:text-slate-950 font-bold py-2.5 px-4 rounded-xl transition-all duration-200 flex items-center justify-center space-x-2 text-xs shadow-sm">
+                                <span>Abrir Simulador</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px] transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"></i>
+                            </a>
+                        </div>
+                    </article>
+                `;
+                gridContenedor.innerHTML += tarjetaHtml;
+            });
+        }
+
+        /**
+         * Resalta visualmente la sugerencia seleccionada con las flechas del teclado
+         */
+        function actualizarResaltadoSugerencias() {
+            const items = cajaSugerencias.querySelectorAll('.sugerencia-item');
+            items.forEach((item, idx) => {
+                if (idx === indiceSugerenciaActiva) {
+                    item.classList.add('bg-amber-100', 'text-amber-950');
+                    item.classList.remove('text-slate-700');
+                    item.scrollIntoView({ block: 'nearest' });
+                } else {
+                    item.classList.remove('bg-amber-100', 'text-amber-950');
+                    item.classList.add('text-slate-700');
+                }
+            });
+        }
+
+        /**
+         * 5. FILTRADO DINÁMICO Y SUGERENCIAS MIENTRAS SE ESCRIBE
+         */
+        barraBusqueda.addEventListener('input', (evento) => {
+            const textoBusqueda = evento.target.value.toLowerCase().trim();
+            indiceSugerenciaActiva = -1;
+
+            // Mostrar/ocultar botón de limpiar
+            if (textoBusqueda.length > 0) {
+                botonLimpiar.classList.remove('hidden');
+            } else {
+                botonLimpiar.classList.add('hidden');
+            }
+
+            // Filtrar y renderizar simuladores
+            const simuladoresFiltrados = simuladoresValidos.filter(sim => {
+                return sim.nombre.toLowerCase().includes(textoBusqueda) || 
+                       sim.descripcion.toLowerCase().includes(textoBusqueda) || 
+                       sim.palabrasClave.toLowerCase().includes(textoBusqueda);
+            });
+            mostrarSimuladores(simuladoresFiltrados);
+
+            // Manejar la caja de sugerencias
+            if (textoBusqueda === "") {
+                sugerenciasActuales = [];
+                cajaSugerencias.classList.add('hidden');
+                return;
+            }
+
+            // Encontrar palabras clave que coincidan con lo digitado
+            sugerenciasActuales = listaGlobalKeywords.filter(kw => kw.includes(textoBusqueda));
+
+            if (sugerenciasActuales.length > 0) {
+                cajaSugerencias.innerHTML = "";
+                sugerenciasActuales.forEach((kw, idx) => {
+                    const kwEscapada = kw.replace(/'/g, "\\'");
+                    cajaSugerencias.innerHTML += `
+                        <div class="sugerencia-item px-4 py-2.5 hover:bg-amber-50 cursor-pointer text-xs text-slate-700 hover:text-amber-900 flex items-center justify-between transition-colors"
+                             data-index="${idx}"
+                             onmouseenter="indiceSugerenciaActiva = ${idx}; actualizarResaltadoSugerencias();"
+                             onclick="seleccionarSugerencia('${kwEscapada}')">
+                            <div class="flex items-center space-x-2.5">
+                                <i class="fa-solid fa-magnifying-glass text-slate-300 text-[10px]"></i>
+                                <span class="font-medium capitalize">${kw}</span>
+                            </div>
+                            <i class="fa-solid fa-arrow-turn-down rotate-90 text-slate-300 text-[10px]"></i>
+                        </div>
+                    `;
+                });
+                cajaSugerencias.classList.remove('hidden');
+            } else {
+                cajaSugerencias.classList.add('hidden');
+            }
+        });
+
+        /**
+         * Navegación con flechas (ArrowDown / ArrowUp / Enter / Escape) en el buscador
+         */
+        barraBusqueda.addEventListener('keydown', (evento) => {
+            if (cajaSugerencias.classList.contains('hidden') || sugerenciasActuales.length === 0) {
+                return;
+            }
+
+            if (evento.key === 'ArrowDown') {
+                evento.preventDefault();
+                indiceSugerenciaActiva = (indiceSugerenciaActiva + 1) % sugerenciasActuales.length;
+                actualizarResaltadoSugerencias();
+            } else if (evento.key === 'ArrowUp') {
+                evento.preventDefault();
+                indiceSugerenciaActiva = (indiceSugerenciaActiva - 1 + sugerenciasActuales.length) % sugerenciasActuales.length;
+                actualizarResaltadoSugerencias();
+            } else if (evento.key === 'Enter') {
+                if (indiceSugerenciaActiva >= 0 && indiceSugerenciaActiva < sugerenciasActuales.length) {
+                    evento.preventDefault();
+                    seleccionarSugerencia(sugerenciasActuales[indiceSugerenciaActiva]);
+                }
+            } else if (evento.key === 'Escape') {
+                cajaSugerencias.classList.add('hidden');
+                indiceSugerenciaActiva = -1;
+            }
+        });
+
+        /**
+         * 6. ACCIÓN AL SELECCIONAR UNA SUGERENCIA DEL MENÚ DESPLEGABLE
+         */
+        function seleccionarSugerencia(palabra) {
+            barraBusqueda.value = palabra;
+            botonLimpiar.classList.remove('hidden');
+            cajaSugerencias.classList.add('hidden');
+            indiceSugerenciaActiva = -1;
+            
+            // Filtrar simuladores basándose en la sugerencia elegida
+            const simuladoresFiltrados = simuladoresValidos.filter(sim => 
+                sim.palabrasClave.toLowerCase().includes(palabra) ||
+                sim.nombre.toLowerCase().includes(palabra)
+            );
+            mostrarSimuladores(simuladoresFiltrados);
+        }
+
+        /**
+         * 7. LIMPIAR BÚSQUEDA
+         */
+        function limpiarBusqueda() {
+            barraBusqueda.value = "";
+            botonLimpiar.classList.add('hidden');
+            cajaSugerencias.classList.add('hidden');
+            indiceSugerenciaActiva = -1;
+            sugerenciasActuales = [];
+            mostrarSimuladores(simuladoresValidos);
+            barraBusqueda.focus();
+        }
+
+        // Cierra la caja de sugerencias si el usuario hace clic fuera del buscador
+        document.addEventListener('click', (e) => {
+            if (!barraBusqueda.contains(e.target) && !cajaSugerencias.contains(e.target)) {
+                cajaSugerencias.classList.add('hidden');
+                indiceSugerenciaActiva = -1;
+            }
+        });
+
+        /**
+         * 8. SELECTOR DE IDIOMA (DETECCIÓN AUTOMÁTICA + TRADUCCIÓN)
+         */
+        const idiomasDisponibles = [
+            { id: 'es-CO', lang: 'es', code: 'ES', flag: '🇨🇴', label: 'Español (Colombia)' },
+            { id: 'es-ES', lang: 'es', code: 'ES', flag: '🇪🇸', label: 'Español (España)' },
+            { id: 'es-MX', lang: 'es', code: 'ES', flag: '🇲🇽', label: 'Español (México)' },
+            { id: 'en-US', lang: 'en', code: 'EN', flag: '🇺🇸', label: 'English (US)' },
+            { id: 'en-GB', lang: 'en', code: 'EN', flag: '🇬🇧', label: 'English (UK)' },
+            { id: 'pt-BR', lang: 'pt', code: 'PT', flag: '🇧🇷', label: 'Português (Brasil)' },
+            { id: 'pt-PT', lang: 'pt', code: 'PT', flag: '🇵🇹', label: 'Português (Portugal)' },
+            { id: 'fr-FR', lang: 'fr', code: 'FR', flag: '🇫🇷', label: 'Français' },
+            { id: 'de-DE', lang: 'de', code: 'DE', flag: '🇩🇪', label: 'Deutsch (Alemán)' },
+            { id: 'it-IT', lang: 'it', code: 'IT', flag: '🇮🇹', label: 'Italiano' },
+            { id: 'zh-CN', lang: 'zh-CN', code: 'ZH', flag: '🇨🇳', label: '中文 (Chino)' },
+            { id: 'ja-JP', lang: 'ja', code: 'JA', flag: '🇯🇵', label: '日本語 (Japonés)' },
+            { id: 'ko-KR', lang: 'ko', code: 'KO', flag: '🇰🇷', label: '한국어 (Coreano)' },
+            { id: 'ru-RU', lang: 'ru', code: 'RU', flag: '🇷🇺', label: 'Русский (Ruso)' },
+            { id: 'nl-NL', lang: 'nl', code: 'NL', flag: '🇳🇱', label: 'Nederlands' },
+            { id: 'sv-SE', lang: 'sv', code: 'SV', flag: '🇸🇪', label: 'Svenska' },
+            { id: 'no-NO', lang: 'no', code: 'NO', flag: '🇳🇴', label: 'Norsk' },
+            { id: 'hi-IN', lang: 'hi', code: 'HI', flag: '🇮🇳', label: 'हिन्दी (Hindi)' }
+        ];
+
+        const STORAGE_LANG_KEY = 'simumetalurgia_idioma_pref';
+        let idiomaActivo = idiomasDisponibles[0];
+
+        function detectarIdiomaNavegador() {
+            const rawLocale = (navigator.language || navigator.userLanguage || 'es-CO');
+            const normLocale = rawLocale.toLowerCase();
+            const baseLang = normLocale.split('-')[0];
+            const tz = (Intl.DateTimeFormat().resolvedOptions().timeZone || '').toLowerCase();
+
+            let encontrado = idiomasDisponibles.find(i => i.id.toLowerCase() === normLocale);
+            if (encontrado) return encontrado;
+
+            if (baseLang === 'es') {
+                if (tz.includes('mexico') || tz.includes('monterrey') || tz.includes('tijuana')) {
+                    return idiomasDisponibles.find(i => i.id === 'es-MX');
+                }
+                if (tz.includes('madrid') || tz.includes('canary')) {
+                    return idiomasDisponibles.find(i => i.id === 'es-ES');
+                }
+                return idiomasDisponibles.find(i => i.id === 'es-CO');
+            }
+
+            if (baseLang === 'en') {
+                if (tz.includes('london') || tz.includes('europe')) {
+                    return idiomasDisponibles.find(i => i.id === 'en-GB');
+                }
+                return idiomasDisponibles.find(i => i.id === 'en-US');
+            }
+
+            encontrado = idiomasDisponibles.find(i => i.lang.toLowerCase() === baseLang || i.lang.toLowerCase().startsWith(baseLang + '-'));
+            return encontrado || idiomasDisponibles[0];
+        }
+
+        function actualizarBotonIdioma() {
+            const flagEl = document.getElementById('current-lang-flag');
+            const codeEl = document.getElementById('current-lang-code');
+            if (flagEl) flagEl.textContent = idiomaActivo.flag;
+            if (codeEl) codeEl.textContent = idiomaActivo.code;
+            renderizarListaIdiomas();
+        }
+
+        function renderizarListaIdiomas() {
+            const contenedor = document.getElementById('lang-options-list');
+            if (!contenedor) return;
+            contenedor.innerHTML = idiomasDisponibles.map(item => {
+                const activo = item.id === idiomaActivo.id;
+                return `
+                    <button type="button" onclick="seleccionarIdioma('${item.id}')"
+                        class="w-full px-3.5 py-2 text-left text-xs flex items-center justify-between transition-colors ${activo ? 'bg-amber-50 text-amber-900 font-bold' : 'text-slate-700 hover:bg-slate-50 font-medium'}">
+                        <span class="flex items-center gap-2.5">
+                            <span class="text-base leading-none">${item.flag}</span>
+                            <span>${item.label}</span>
+                        </span>
+                        ${activo ? '<i class="fa-solid fa-check text-amber-600 text-[11px]"></i>' : `<span class="font-mono text-[10px] text-slate-400">${item.code}</span>`}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function toggleMenuIdiomas() {
+            const menu = document.getElementById('lang-dropdown');
+            const chevron = document.getElementById('lang-chevron');
+            const btn = document.getElementById('lang-toggle-btn');
+            if (menu.classList.contains('hidden')) {
+                menu.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+                btn.setAttribute('aria-expanded', 'true');
+            } else {
+                cerrarMenuIdiomas();
+            }
+        }
+
+        function cerrarMenuIdiomas() {
+            const menu = document.getElementById('lang-dropdown');
+            const chevron = document.getElementById('lang-chevron');
+            const btn = document.getElementById('lang-toggle-btn');
+            if (menu) menu.classList.add('hidden');
+            if (chevron) chevron.style.transform = 'rotate(0deg)';
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+        }
+
+        function establecerCookieTraduccion(langCode) {
+            const valor = (langCode === 'es') ? '' : `/es/${langCode}`;
+            const expira = (langCode === 'es') ? 'expires=Thu, 01 Jan 1970 00:00:00 UTC;' : '';
+            document.cookie = `googtrans=${valor}; ${expira} path=/`;
+            if (location.hostname && location.hostname !== 'localhost') {
+                document.cookie = `googtrans=${valor}; ${expira} path=/; domain=.${location.hostname}`;
+            }
+        }
+
+        function aplicarTraduccionGoogle(langCode, intentos = 0) {
+            const select = document.querySelector('.goog-te-combo');
+            if (select) {
+                select.value = langCode;
+                select.dispatchEvent(new Event('change'));
+            } else if (intentos < 25) {
+                setTimeout(() => aplicarTraduccionGoogle(langCode, intentos + 1), 250);
+            }
+        }
+
+        function seleccionarIdioma(idiomaId) {
+            const elegido = idiomasDisponibles.find(i => i.id === idiomaId);
+            if (!elegido) return;
+
+            const estabaTraducido = document.documentElement.classList.contains('translated-ltr') ||
+                                    document.documentElement.classList.contains('translated-rtl') ||
+                                    idiomaActivo.lang !== 'es';
+
+            idiomaActivo = elegido;
+            localStorage.setItem(STORAGE_LANG_KEY, elegido.id);
+            actualizarBotonIdioma();
+            cerrarMenuIdiomas();
+
+            establecerCookieTraduccion(elegido.lang);
+
+            if (elegido.lang === 'es') {
+                if (estabaTraducido) location.reload();
+                else ajustarLetrasBotonera(true);
+            } else {
+                aplicarTraduccionGoogle(elegido.lang);
+            }
+        }
+
+        function restablecerIdiomaAutomatico() {
+            localStorage.removeItem(STORAGE_LANG_KEY);
+            const detectado = detectarIdiomaNavegador();
+            const estabaTraducido = document.documentElement.classList.contains('translated-ltr') ||
+                                    document.documentElement.classList.contains('translated-rtl') ||
+                                    idiomaActivo.lang !== 'es';
+
+            idiomaActivo = detectado;
+            actualizarBotonIdioma();
+            cerrarMenuIdiomas();
+            establecerCookieTraduccion(detectado.lang);
+
+            if (detectado.lang === 'es') {
+                if (estabaTraducido) location.reload();
+                else ajustarLetrasBotonera(true);
+            } else {
+                aplicarTraduccionGoogle(detectado.lang);
+            }
+        }
+
+        function googleTranslateElementInit() {
+            new google.translate.TranslateElement({
+                pageLanguage: 'es',
+                includedLanguages: 'es,en,pt,fr,de,it,zh-CN,ja,ko,ru,nl,sv,no,hi',
+                autoDisplay: false
+            }, 'google_translate_element');
+
+            if (idiomaActivo && idiomaActivo.lang !== 'es') {
+                aplicarTraduccionGoogle(idiomaActivo.lang);
+            }
+        }
+
+        // Cerrar menú de idiomas al hacer clic fuera
+        document.addEventListener('click', (e) => {
+            const wrapper = document.getElementById('lang-selector-wrapper');
+            if (wrapper && !wrapper.contains(e.target)) {
+                cerrarMenuIdiomas();
+            }
+        });
+
+        // Mantener el body siempre en top: 0px aunque Google Translate intente desplazarlo
+        const observerBodyTop = new MutationObserver(() => {
+            if (document.body.style.top && document.body.style.top !== '0px') {
+                document.body.style.top = '0px';
+            }
+        });
+
+        // Observar únicamente cambios de texto en la botonera
+        let rafAjuste = null;
+        const observerBotonera = new MutationObserver(() => {
+            if (rafAjuste) cancelAnimationFrame(rafAjuste);
+            rafAjuste = requestAnimationFrame(() => {
+                ajustarLetrasBotonera(false);
+                rafAjuste = null;
+            });
+        });
+
+        // Inicialización
+        document.addEventListener('DOMContentLoaded', () => {
+            if (contadorHero) {
+                contadorHero.textContent = simuladoresValidos.length;
+            }
+            mostrarSimuladores(simuladoresValidos);
+            mostrarPublicaciones();
+            mostrarEquipo();
+
+            observerBodyTop.observe(document.body, { attributes: true, attributeFilter: ['style'] });
+
+            const botonesGrupo = document.getElementById('nav-buttons-group');
+            if (botonesGrupo) {
+                observerBotonera.observe(botonesGrupo, { childList: true, subtree: true, characterData: true });
+
+                // Recalibrar solo si cambia el ancho del contenedor (por ejemplo, al cambiar el tamaño de la ventana)
+                if (typeof ResizeObserver !== 'undefined') {
+                    let ultimoAnchoGrupo = 0;
+                    const ro = new ResizeObserver((entries) => {
+                        const nuevoAncho = Math.round(entries[0].contentRect.width);
+                        if (Math.abs(nuevoAncho - ultimoAnchoGrupo) > 1) {
+                            ultimoAnchoGrupo = nuevoAncho;
+                            ajustarLetrasBotonera(false);
+                        }
+                    });
+                    ro.observe(botonesGrupo);
+                }
+            }
+
+            const guardadoId = localStorage.getItem(STORAGE_LANG_KEY);
+            if (guardadoId) {
+                idiomaActivo = idiomasDisponibles.find(i => i.id === guardadoId) || detectarIdiomaNavegador();
+            } else {
+                idiomaActivo = detectarIdiomaNavegador();
+            }
+            actualizarBotonIdioma();
+            establecerCookieTraduccion(idiomaActivo.lang);
+
+            ajustarLetrasBotonera(true);
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(() => ajustarLetrasBotonera(true));
+            }
+        });
+
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+            clearTimeout(resizeTimer);
+            resizeTimer = setTimeout(() => ajustarLetrasBotonera(true), 120);
+        });
+    </script>
+
+    <!-- Motor de Google Translate -->
+    <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
+</body>
+</html>
